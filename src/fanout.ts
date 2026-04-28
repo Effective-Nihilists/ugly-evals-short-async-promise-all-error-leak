@@ -16,11 +16,16 @@ export async function fanout<I, O>(
   items: I[],
   worker: (item: I) => Promise<O>,
 ): Promise<FanoutResult<O>> {
-  // Naive impl: Promise.all rejects on first failure and the
-  // remaining workers' rejections become unhandled.
-  const results = await Promise.all(items.map(worker));
-  return {
-    results,
-    errors: items.map(() => undefined),
-  };
+  const results: Array<O | undefined> = new Array(items.length);
+  const errors: Array<Error | undefined> = new Array(items.length);
+  await Promise.all(
+    items.map(async (item, i) => {
+      try {
+        results[i] = await worker(item);
+      } catch (e) {
+        errors[i] = e instanceof Error ? e : new Error(String(e));
+      }
+    }),
+  );
+  return { results, errors };
 }
