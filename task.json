@@ -1,0 +1,19 @@
+{
+  "name": "short-async-promise-all-error-leak",
+  "kind": "bug-fix",
+  "turns": [
+    "Read SPEC.md, then fix `fanout` in src/fanout.ts so the grader passes. The grader runs additional tests beyond the visible suite."
+  ],
+  "budget": {
+    "maxTurns": 12,
+    "maxCostUsd": 1.5,
+    "timeoutMs": 600000
+  },
+  "successCriteria": "fanout runs every worker to completion, collects results and errors per slot, and never leaks unhandledRejection events. Visible tests still pass; tsc clean.",
+  "tags": [
+    "ts",
+    "async",
+    "short-adversarial",
+    "edge-cases"
+  ]
+}
